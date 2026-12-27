@@ -5,7 +5,7 @@
    confere a ficha contra ele. Técnica ou componente fora do catálogo = caso não previsto: entra aqui (e, se
    preciso, no app) antes de a ficha ser publicada. Módulo puro (sem DOM). */
 import { validarFicha } from "./validacao.js";
-import { recursosDe } from "./recursos.js";
+import { posicaoPar, recursosDe } from "./recursos.js";
 
 export const VERSAO_NORMALIZACAO = 1;
 export const TIPOS_ITEM = ["forca", "core", "cardio", "aquecimento", "mobilidade"];
@@ -19,6 +19,7 @@ export const COMPONENTES = {
   "cronometro-partes":       { existe:true,  nome:"Cronômetro de partes com pausas (rest-pause, micro-pausas) em todas as séries" },
   "cronometro-partes-ultima":{ existe:true,  nome:"Cronômetro de partes (rest-pause, micro-pausas) só na última série" },
   "cronometro-segurar":      { existe:true,  nome:"Cronômetro de isometria (prancha, por lado)" },
+  "par-alternado":           { existe:true,  nome:"Bi-set alternado: o app leva de um exercício ao outro a cada série" },
   "fases-intervalo":         { existe:true,  nome:"Tela de fases: intervalado / HIIT" },
   "fases-continuo":          { existe:true,  nome:"Tela de fases: cardio contínuo / zona 2" },
   "fases-aquecimento":       { existe:true,  nome:"Tela de fases: aquecimento + séries de aproximação" },
@@ -30,12 +31,17 @@ const P = (tipo, o={}) => ({ tipo, ...o });
 export const TECNICAS = {
   "ate-falha":    { nome:"Até a falha", aplica:["todas","ultima"], params:{}, componentes:{} },
   "contraste":    { nome:"Contraste", aplica:["todas"], params:{}, carga:"cargas-pesado-leve", componentes:{} },
+  "top-backoff":  { nome:"Top + back-off", aplica:["todas"], params:{ reducao_pct:P("num",{min:5,max:60}) }, carga:"cargas-pesado-leve", componentes:{} },
   "piramide":     { nome:"Pirâmide", aplica:["todas"], params:{}, componentes:{} },
   "drop":         { nome:"Drop-set", aplica:["todas","ultima"], params:{ quedas:P("int",{min:1,max:3,padrao:1}), reducao_pct:P("num",{min:5,max:60}) }, componentes:{} },
   "rest-pause":   { nome:"Rest-pause", aplica:["todas","ultima"], params:{ pausa_s:P("int",{min:5,max:60,padrao:10}), blocos:P("int",{min:2,max:6,padrao:3}) },
                     componentes:{ todas:["cronometro-partes"], ultima:["cronometro-partes-ultima"] } },
+  "myo-reps":     { nome:"Myo-reps", aplica:["todas"], params:{ ativacao:P("texto"), mini_series:P("int",{min:1,max:6,padrao:3}), mini_reps:P("texto"), pausa_s:P("int",{min:5,max:60,padrao:15}) },
+                    componentes:{ todas:["cronometro-partes"] } },
   "micro-pausas": { nome:"Micro-pausas", aplica:["todas","ultima"], params:{ blocos:P("blocos") }, componentes:{ todas:["cronometro-partes"], ultima:["cronometro-partes-ultima"] } },
   "isometria-no-meio": { nome:"Isometria no meio da série", aplica:["todas"], params:{ blocos:P("blocos") }, componentes:{ todas:["cronometro-partes"] } },
+  // bi-set escrito como dois exercícios seguidos na ficha (cada um com suas séries): posicao 1 abre, 2 fecha o par
+  "par-alternado":{ nome:"Bi-set alternado", aplica:["todas"], params:{ posicao:P("int",{min:1,max:2}) }, componentes:{ todas:["par-alternado"] } },
   "bi-set":       { nome:"Bi-set", aplica:["todas"], params:{}, carga:"cargas-combinada", componentes:{} },
   "tri-set":      { nome:"Tri-set", aplica:["todas"], params:{}, carga:"cargas-combinada", componentes:{} },
   "circuito":     { nome:"Circuito", aplica:["todas"], params:{}, carga:"cargas-combinada", componentes:{} },
@@ -55,7 +61,7 @@ const DO_CRONOMETRO = { partes:"cronometro-partes", "partes-ultima":"cronometro-
 const DA_CARGA = { unica:"cargas-unica", "pesado-leve":"cargas-pesado-leve", combinada:"cargas-combinada", sem:"sem-carga" };
 export function componentesDoApp(it){
   const r = recursosDe(it);
-  return [DA_CARGA[r.cargas], DO_CRONOMETRO[r.cronometro]].filter(Boolean).sort();
+  return [DA_CARGA[r.cargas], DO_CRONOMETRO[r.cronometro], posicaoPar(it) ? "par-alternado" : null].filter(Boolean).sort();
 }
 
 const okParam = (d, v) => d.tipo==="int" ? Number.isInteger(v) && (d.min==null || v>=d.min) && (d.max==null || v<=d.max)
@@ -127,6 +133,14 @@ export function validarNormalizada(f, original){
       const linha = { nome:it.nome, onde:[onde], tipo:it.tipo, series:it.series, tecnicas:(it.tecnicas||[]).map(t=>t.aplica==="ultima" ? `${t.id} (última)` : t.id),
         componentes:r.componentes, app, muda: !!app && JSON.stringify(app)!==JSON.stringify(r.componentes), erros:r.erros, avisos:r.avisos };
       vistos.set(k, linha); linhas.push(linha);
+    });
+  // bi-set alternado: o 1º precisa vir logo antes do 2º, com o mesmo número de séries
+  for(const [fase, ts] of Object.entries(f?.fases || {})) for(const [letra, t] of Object.entries(ts || {}))
+    for(const its of [t?.itens || [], t?.express || []]) its.forEach((it, i) => {
+      const p = posicaoPar(it); if(!p) return;
+      const o = its[p===1 ? i+1 : i-1];
+      if(posicaoPar(o)!==3-p) erros.push(`${it.nome} (${letra} f${fase}): bi-set alternado sem o par logo ${p===1?"depois":"antes"}`);
+      else if(p===1 && o.series!==it.series) erros.push(`${it.nome} (${letra} f${fase}): o par tem número de séries diferente (${it.series} e ${o.series})`);
     });
   for(const l of linhas){ for(const e of l.erros) erros.push(`${l.nome} (${l.onde[0]}): ${e}`); for(const a of l.avisos) avisos.push(`${l.nome} (${l.onde[0]}): ${a}`); }
   return { erros, avisos, linhas };

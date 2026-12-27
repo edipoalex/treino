@@ -12,7 +12,7 @@ import { header } from "./ui.js";
 import { $ } from "./util.js";
 
 /* Estado da navegação entre abas (compartilhado pelas telas) */
-export const nav = { tab:"hoje", fichaFase:null, fichaLetra:null, progEx:null };
+export const nav = { tab:"hoje", fichaEtapa:null, fichaFase:null, fichaLetra:null, progEx:null };
 export function render(){
   header();
   // sem ficha para mostrar (aparelho novo ou perfil da planilha sem ficha ainda): boas-vindas, sem as abas
@@ -56,7 +56,7 @@ function irPara(para){
   clearTimeout(volta); tocada = null;
   const de = nav.tab;
   if(de===para){ if(para==="progresso" && nav.progEx){ nav.progEx=null; render(); } scrollTo({top:0, behavior:"smooth"}); return; }
-  trocarTela(()=>{ nav.tab=para; if(para!=="ficha"){nav.fichaFase=null;nav.fichaLetra=null;} if(para!=="progresso") nav.progEx=null; render(); scrollTo(0,0); entrada(para); },
+  trocarTela(()=>{ nav.tab=para; if(para!=="ficha"){nav.fichaEtapa=null;nav.fichaFase=null;nav.fichaLetra=null;} if(para!=="progresso") nav.progEx=null; render(); scrollTo(0,0); entrada(para); },
     ordem.indexOf(para)>ordem.indexOf(de) ? "frente" : "tras");
 }
 export function iniciarNavegacao(){

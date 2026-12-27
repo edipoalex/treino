@@ -12,6 +12,14 @@ export const temCarga = it => normalizado(it) ? it.series>0 && !it.componentes.i
 /* Contraste: séries "pesado" e "leve" têm cargas separadas */
 export const contraste = it => { if(normalizado(it)) return it.tecnicas.some(t=>t.id==="contraste"); const tags=new Set(seriesDe(it).map(s=>s.tag)); return tags.has("pesado") && tags.has("leve"); };
 
+/* Bi-set alternado (v1.60): dois exercícios seguidos da ficha normalizada, posicao 1 e 2. parDe devolve o índice do outro
+   exercício do par na lista do treino, ou -1. */
+export const posicaoPar = it => normalizado(it) ? it.tecnicas.find(t=>t.id==="par-alternado")?.posicao ?? 0 : 0;
+export function parDe(itens, i){
+  const p = posicaoPar(itens[i]); if(!p) return -1;
+  const j = p===1 ? i+1 : i-1; return itens[j] && posicaoPar(itens[j])===3-p ? j : -1;
+}
+
 const TEMPO = /\d+\s*(s|seg|segundos?|min|minutos?)(?![a-zà-ú])/i;
 /* Tira do texto o tempo que é só descanso ("30 s de descanso", "(descanso de 45 s …)") */
 const semDescanso = p => p.replace(/(descida|subida|exc[êe]ntrica?|conc[êe]ntrica?|cad[êe]ncia|pausa)\s+(em|de|com)\s+\d+\s*s\w*/gi, "").replace(/\d+\s*s\w*\s+(na|no|de)\s+(descida|subida|exc[êe]ntric\w*|conc[êe]ntric\w*|pausa|cad[êe]ncia|topo)/gi, "").replace(/\([^()]*(descanso|pausa|intervalo)[^()]*\)/gi, "")
@@ -34,7 +42,7 @@ export function recursosDe(it){
   }
   if(/hiit|intervalad|tabata|tiros?\b/i.test(p) && t && t.tipo!=="intervalo" && !/zona\s*2/i.test(p))
     r.avisos.push("parece intervalado, mas não foi lido como fases: escreva como \"6x (30s forte / 30s leve)\"");
-  if(!t && TEMPO.test(semDescanso(p)) && !(it?.series > 0 && /^\s*\d+\s*x/i.test(p) && !/\d+\s*s(?![a-zà-ú])/i.test(semDescanso(p))))
+  if(!t && !normalizado(it) && TEMPO.test(semDescanso(p)) && !(it?.series > 0 && /^\s*\d+\s*x/i.test(p) && !/\d+\s*s(?![a-zà-ú])/i.test(semDescanso(p))))
     r.avisos.push("a prescrição cita um tempo, mas não terá cronômetro; veja os formatos em FUNCIONALIDADES.md");
   return r;
 }
@@ -61,7 +69,7 @@ const capt = s => s.charAt(0).toUpperCase() + s.slice(1);
 export function metodoDe(it){
   const p = String(it?.prescricao ?? "").trim(), nome = String(it?.nome ?? ""), t = tempoDe(it);
   if(typeof it?.metodo==="string" && it.metodo.trim() && it.metodo.length<=20) return it.metodo.trim();   // informado na ficha (v1.50)
-  if(normalizado(it)) return metodoNormalizado(it);
+  if(normalizado(it)) return Array.isArray(it.metodo) && it.metodo[0]?.length<=20 ? it.metodo[0] : metodoNormalizado(it);
   if(t?.tipo==="intervalo") return t.rotulo;
   if(t?.tipo==="continuo") return t.zona2 ? "Zona 2" : "Contínuo";
   if(t?.tipo==="aquecimento") return "";
@@ -81,11 +89,13 @@ function metodoNormalizado(it){
   const tem = id => it.tecnicas.find(t=>t.id===id), x = it.tecnicas;
   if(tem("intervalado")) return tem("intervalado").rotulo || "Intervalado";
   if(tem("continuo")) return tem("continuo").zona2 ? "Zona 2" : "Contínuo";
+  if(tem("top-backoff")) return "Top + back-off";
+  if(tem("myo-reps")) return "Myo-reps";
   if(tem("aquecimento") || tem("isometria-no-meio")) return "";
   // mesma ordem da leitura do texto: método nomeado, drop, combinação, micro-pausas, isometria, até a falha
   for(const [id, rot] of [["rest-pause","Rest-pause"],["contraste","Contraste"],["piramide","Pirâmide"]]) if(tem(id) && (tem(id).aplica ?? "todas")==="todas") return rot;
   const d = tem("drop"); if(d) return d.aplica!=="ultima" && d.quedas===2 ? "Drop duplo" : d.aplica!=="ultima" && d.quedas===3 ? "Drop triplo" : "Drop";
-  for(const [id, rot] of [["circuito","Circuito"],["tri-set","Tri-set"],["bi-set","Bi-set"],["micro-pausas","Micro-pausas"],["isometria","Isometria"]]) if(tem(id) && (tem(id).aplica ?? "todas")==="todas") return rot;
+  for(const [id, rot] of [["circuito","Circuito"],["tri-set","Tri-set"],["bi-set","Bi-set"],["par-alternado","Bi-set"],["micro-pausas","Micro-pausas"],["isometria","Isometria"]]) if(tem(id) && (tem(id).aplica ?? "todas")==="todas") return rot;
   if(x.some(t=>t.id==="ate-falha" && (t.aplica ?? "todas")==="todas")) return "Até a falha";
   return "";
 }

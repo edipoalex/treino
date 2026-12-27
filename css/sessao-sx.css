@@ -213,3 +213,14 @@ body.em-sessao{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 104px)}
 .ab-meio-z .ab-t{font-size:48px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
 :root:not([data-theme="dark"]) .ab-rest{background:#3A444E}
 @media (max-width:360px){ .ab-acao .btn{font-size:16px;gap:6px} .ab-meio-z .ab-t{font-size:40px} .ab-z b{font-size:15px} .ab-z small{font-size:9px;letter-spacing:.02em} }
+
+/* ---------- Bi-set alternado (v1.60): trilho com os dois exercícios (foco) e elo entre os cartões (lista) ---------- */
+.sx-par{position:relative;display:grid;grid-template-columns:1fr 20px 1fr;align-items:center;gap:var(--e1);margin:var(--e3) 0;padding:6px;border-radius:20px;background:var(--surface);border:1px solid var(--line)}
+.sx-par button{min-width:0;min-height:62px;padding:var(--e2) 11px;border:0;border-radius:15px;background:none;color:var(--ink);font:inherit;text-align:left;line-height:1.2;cursor:pointer;transition:background-color .25s;-webkit-tap-highlight-color:transparent}
+.sx-par b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:14.5px;font-weight:700}
+.sx-par small{font-size:12.5px;font-weight:600;color:var(--muted)}
+.sx-par button[aria-pressed="true"]{background:var(--c);color:var(--on)}.sx-par button[aria-pressed="true"] small{color:inherit;opacity:.92}
+.sx-par .ic{width:18px;height:18px;color:var(--muted)}
+.sx-par button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.sx-elo{display:flex;align-items:center;gap:6px;margin:var(--e2) var(--e1) 0;font-size:var(--t-legenda);font-weight:700;color:var(--muted);list-style:none}
+.sx-elo .ic{width:16px;height:16px}

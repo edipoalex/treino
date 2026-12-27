@@ -45,8 +45,8 @@ function conteudo(){
   const T = S.timer, X = execResumo(), fim = recente("fimDescanso", 6000);
   if(T && T.fim > Date.now()){
     const r = (T.fim-Date.now())/1000;
-    return { cls: `mt-descanso${r<=3?" mt-low":""}`, fill: Math.max(0, Math.min(1, r/T.total)), rot: `Descanso ${mmss(r)}`,
-      html: `${anel}<span class="mt-txt"><b>Descanso <span class="mt-t">${mmss(r)}</span></b><small>A seguir: ${esc(T.prox || it.nome)}</small></span>
+    return { cls: `mt-descanso${r<=3?" mt-low":""}`, fill: Math.max(0, Math.min(1, r/T.total)), rot: `${T.troca?"Troca":"Descanso"} ${mmss(r)}`,
+      html: `${anel}<span class="mt-txt"><b>${T.troca?"Troca":"Descanso"} <span class="mt-t">${mmss(r)}</span></b><small>A seguir: ${esc(T.prox || it.nome)}</small></span>
         <span class="mt-bt" data-mt-pular role="button" aria-label="Pular o descanso">${icone("skip-forward")}</span>` };
   }
   if(X){

@@ -44,6 +44,9 @@ Fonte única: `js/tecnicas.js` (`node scripts/normalizacao.mjs catalogo` lista t
 | `piramide` | repetições que sobem ou descem ("30 / 20 / 10 / 6") | — | — |
 | `drop` | drop-set, drop duplo | `quedas` (1–3), `reducao_pct` | — |
 | `rest-pause` | falha, pausa curta, falha… | `pausa_s` (padrão 10), `blocos` (esforços, padrão 3) | todas → `cronometro-partes`; última → `cronometro-partes-ultima` |
+| `top-backoff` | "Top + back-off: 3x6–8 pesado + 1x12–15 com −25%" | `reducao_pct` | carga `cargas-pesado-leve` (etiquetas `pesado` e `leve`) |
+| `myo-reps` | ativação + mini-séries com poucas respirações | `ativacao`, `mini_series`, `mini_reps`, `pausa_s` (padrão 15) | `cronometro-partes` |
+| `par-alternado` | bi-set em **dois exercícios seguidos** ("bi-set com…" e "fecha o bi-set"), com as mesmas séries | `posicao` (1 abre, 2 fecha) | `par-alternado` |
 | `micro-pausas` | blocos de reps com pausas diferentes | `blocos`: `[{ "reps", "pausa_s" }]` | idem rest-pause |
 | `isometria-no-meio` | "20 reps / 20 s isometria / 20 reps" | `blocos`: `[{ "reps", "pausa_s", "pausa_rot" }]` | `cronometro-partes` |
 | `bi-set` / `tri-set` / `circuito` | 2 / 3 / 4+ exercícios em sequência (nome com " + ") | — | carga `cargas-combinada` (ou `sem-carga` em core) |
@@ -74,6 +77,7 @@ Componentes de carga (exatamente um por exercício com séries): `cargas-unica`,
 9. **Não previsto:** técnica sem equivalente no catálogo, ou que precise de componente inexistente. **Não invente id.**
    Pare, explique ao usuário o que é, proponha a entrada no catálogo (e o componente, se precisar) e só continue com
    aprovação. Técnica que só muda o texto (como `parciais`) entra no catálogo sem componente.
+   Dados pessoais (idade, FC máxima, períodos sem treinar) ficam só no original: a ficha do app vai para repositório público.
 10. **Dúvidas** vão para o usuário **todas de uma vez**, antes de gravar a ficha normalizada.
 
 ## Arquivos de auditoria
