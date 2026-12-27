@@ -179,6 +179,8 @@ Formatos que ativam recursos do app (escreva a prescrição assim para não perd
 - Contraste com cargas pesada e leve separadas: "Contraste: 1x6 pesado / 1x20 leve / 1x6 / 1x20 / 1x6".
 - Isometria cronometrada dentro da série: "3 voltas: 15 reps + 45s de prancha"; por lado: "30s por lado".
 - Rest-pause e micro-pausas com pausa cronometrada: "Rest-pause 2x (falha / 10s / falha / 10s / falha)", "Micro-pausas 2x (1x30 / 20s / 1x20 / 15s / 1x10)".
+- Bi-set em dois exercícios separados: itens seguidos, mesmo número de séries, "· bi-set com X" no primeiro (descanso = tempo de troca) e "· fecha o bi-set" no segundo. O app alterna sozinho.
+- "Top + back-off: 3x6–8 pesado + 1x12–15 com −25%" (cargas separadas) e "Myo-reps 2x: 1x12–15 de ativação + 3 mini-séries de 4–5".
 - Cardio intervalado em fases (tela com cor por fase): "HIIT: 6x (30s forte / 30s leve) + 2 min de desaquecimento" ou "Intervalado: 3x (4 min forte / 3 min leve)". Use as palavras "forte" e "leve".
 - Cardio contínuo com FC alvo: item com series 0 e "Zona 2 contínuo" na prescrição; o tempo vem de "bloco".
 - Aquecimento em passos: "5 min de esteira leve + 2 séries de aproximação no supino".

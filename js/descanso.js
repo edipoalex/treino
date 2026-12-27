@@ -22,8 +22,9 @@ export function beep(){
     os.connect(g); g.connect(actx.destination); g.gain.setValueAtTime(.2,actx.currentTime+o); g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+o+.2);
     os.start(actx.currentTime+o); os.stop(actx.currentTime+o+.2); }); }catch(e){}
 }
-export function iniciarDescanso(k, seg, prox){
-  S.timer={ k, fim:Date.now()+seg*1000, total:seg, prox:prox||"" }; save(); prepararSom();
+/* extra (bi-set alternado): par = nome do exercício da vez; troca = só a troca de aparelho, sem descanso */
+export function iniciarDescanso(k, seg, prox, extra={}){
+  S.timer={ ...extra, k, fim:Date.now()+seg*1000, total:seg, prox:prox||"" }; save(); prepararSom();
   clearInterval(tInt); tInt=setInterval(tick,250);
   if(S.pref.descanso==="tela") abrirTelaDescanso();
   rerender(); tick();
@@ -68,14 +69,14 @@ function fimDescanso(T, fr=null){
 export function abrirTelaDescanso(){
   $("#descanso")?.remove(); const T=S.timer, a=E.atual; if(!T || !a) return;
   const C=2*Math.PI*104, d=document.createElement("div"); d.className=`descanso L-${a.letra}`; d.id="descanso";
-  d.innerHTML=`<p class="auto-inicio tx-destaque meta">Descanso</p>
+  d.innerHTML=`<p class="auto-inicio tx-destaque meta">${T.troca?"Troca de exercício":"Descanso"}</p>
     <svg class="anel" viewBox="0 0 240 240" role="timer" aria-label="Tempo de descanso"><circle cx="120" cy="120" r="104" fill="none" stroke="var(--line)" stroke-width="16"/>
     <circle id="dArc" cx="120" cy="120" r="104" fill="none" stroke="var(--c)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="0" transform="rotate(-90 120 120)"/>
     <text id="dTxt" x="120" y="138" text-anchor="middle" font-size="64">${fmtSeg((T.fim-Date.now())/1000)}</text></svg>
     ${T.prox?`<p class="meta">Próxima</p><p class="prox" id="dProx">${esc(T.prox)}</p>`:""}
     <div id="dCarga" class="largura-max">${cargaProxima()}</div>
     <div class="acoes"><div class="m-0 linha2"><button class="btn" data-d="-15">−15 s</button><button class="btn" data-d="15">+15 s</button></div>
-    <button class="btn" data-d="pular">Pular descanso</button></div>`;
+    <button class="btn" data-d="pular">${T.troca?"Começar agora":"Pular descanso"}</button></div>`;
   d.onclick=e=>{
     const p=e.target.closest("[data-passo]"); if(p){ if(consumirRepeticao()) return; return ajustarProxima(p.dataset.passo); }
     const sg=e.target.closest("[data-sug]"); if(sg){ const [i,pi,...g]=sg.dataset.sug.split(":"); usarSugestao(treinoAtual(E.atual).itens[+i], +i, +pi, g.join(":")); return atualizarProxima(); }
@@ -99,7 +100,7 @@ function cargaProxima(){
 }
 function atualizarProxima(){
   const x=proximaSerie(), T=S.timer; if(!x || !T) return;
-  T.prox=`Série ${x.f+1} · ${rotSerie(seriesDe(x.it)[x.f])} · ${cargaDaSerie(x.it,x.i,x.f,E.atual)}`; save();
+  T.prox=`${T.par?`${T.par} · série`:"Série"} ${x.f+1} · ${rotSerie(seriesDe(x.it)[x.f])} · ${cargaDaSerie(x.it,x.i,x.f,E.atual)}`; save();
   const el=$("#dProx"); if(el) el.textContent=T.prox;
   const c=$("#dCarga"); if(c) c.innerHTML=cargaProxima();
 }

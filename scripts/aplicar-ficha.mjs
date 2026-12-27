@@ -4,7 +4,8 @@
    1. Valida a ficha (mesmas regras do app e da planilha). Com erro, não altera nada.
    2. Ajusta "versao": revisão da mesma etapa sobe a versão; etapa nova começa em 1.
    3. Grava fichas/etapa-NN.json e regera js/ficha-atual.js a partir dele.
-   4. Sobe APP_VERSAO em js/versao.js (ex.: 1.17 → 1.18) e atualiza APP_DATA para hoje. */
+   4. Regera js/fichas-anteriores.js com as fichas/etapa-NN.json de etapas menores (consulta na aba Ficha).
+   5. Sobe APP_VERSAO em js/versao.js (ex.: 1.17 → 1.18) e atualiza APP_DATA para hoje. */
 import fs from "node:fs";
 import path from "node:path";
 import { RAIZ, appAtual, trechoDaFicha, checarFicha } from "./validar.mjs";
@@ -41,6 +42,12 @@ const fichaPath = path.join(RAIZ, "js/ficha-atual.js");
 const codigo = fs.readFileSync(fichaPath, "utf8");
 const t = trechoDaFicha(codigo);
 fs.writeFileSync(fichaPath, codigo.slice(0, t.ini) + json + codigo.slice(t.fim));
+
+// fichas anteriores, para consulta na aba Ficha
+{ const dir = path.join(RAIZ, "fichas"), ant = fs.readdirSync(dir).filter(n=>/^etapa-\d+\.json$/.test(n)).map(n=>JSON.parse(fs.readFileSync(path.join(dir, n), "utf8")))
+    .filter(x=>x.etapa<f.etapa).sort((a,b)=>b.etapa-a.etapa);
+  fs.writeFileSync(path.join(RAIZ, "js/fichas-anteriores.js"), `/* Fichas de etapas anteriores (consulta na aba Ficha). Gerado por scripts/aplicar-ficha.mjs: não edite à mão. */\nexport const FICHAS_ANTERIORES = ${JSON.stringify(ant, null, 1)};\n`);
+  console.log(`Etapas anteriores para consulta: ${ant.map(x=>x.etapa).join(", ") || "nenhuma"}`); }
 
 const [ma, mi] = app.versao.split(".").map(Number);
 const novaVersao = `${ma}.${mi+1}`;

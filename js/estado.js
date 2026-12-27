@@ -42,6 +42,8 @@ export function normalizarEstado(S){
   S.sync ??= { url:"", k:"", migrado:false, ultimo:0, erro:"" };
   if(!Array.isArray(S.fila) || !S.sync.url) S.fila = []; // sem planilha não há fila: a 1ª conexão envia tudo pelo migrar()
   if(S.fichaRemota && validarFicha(S.fichaRemota)) S.fichaRemota = null;
+  if(!S.fichasGuardadas || typeof S.fichasGuardadas!=="object" || Array.isArray(S.fichasGuardadas)) delete S.fichasGuardadas;
+  else for(const [k,f] of Object.entries(S.fichasGuardadas)) if(validarFicha(f)) delete S.fichasGuardadas[k];
   if(S.timer && !(num(S.timer.fim) && num(S.timer.total) && num(S.timer.k))) delete S.timer;
   // cronômetro de execução, cronômetro livre e exercícios com "variar a carga por série"
   if(S.exec && !(num(S.exec.k) && num(S.exec.inicio) && Array.isArray(S.exec.etapas) && S.exec.etapas.every(e=>num(e?.seg)))) delete S.exec;

@@ -45,9 +45,11 @@ function ultimaDe(t){ const m=String(t).match(/(?:na\s+)?última série[^;.]*?(a
 /* O que a prescrição diz além das séries ("descida em 3 s, profundidade máxima…; RIR 1"), para a linha de orientação */
 export function notaPrescricao(it){
   const p=String(it?.prescricao ?? "").trim();
+  const bo=Array.isArray(it?.tecnicas) && it.tecnicas.find(t=>t.id==="top-backoff");   // a redução não aparece na tabela de séries
+  if(bo?.reducao_pct) return `Série leve com −${bo.reducao_pct}% da carga`;
   if(/^\s*\d+\s*x\s*[\d+ –-]*\d\s*(\([^)]*\))?\s*$/.test(p)) return "";   // "4x6 (carga alta)": a nota já vira etiqueta da série
   const m=p.match(FAIXA);
-  return m && +m[1]===it.series ? m[4].replace(/^[\s,;]+/,"").trim() : "";
+  return m && +m[1]===it.series ? m[4].replace(/^[\s,;·]+/,"").trim() : "";
 }
 export const rotSerie = s => s ? [s.r, s.tag].filter(Boolean).join(" ") : "";
 
@@ -124,6 +126,7 @@ function tempoNormalizado(it){
   if((x = t("aquecimento"))) return { tipo:"aquecimento", seg:x.minutos*60, rot:x.atividade, passos:x.series_aproximacao || 0, passoRot:x.exercicio_aproximacao || "" };
   if((x = t("continuo"))) return { tipo:"continuo", seg:x.minutos*60, zona2:!!x.zona2, rot: x.zona2 ? "Zona 2" : /aquec/i.test(nome) ? "Aquecimento" : "Cardio contínuo" };
   if((x = t("rest-pause"))){ const partes = []; for(let k=0; k<x.blocos; k++){ if(k) partes.push({ pausa:x.pausa_s }); partes.push({ rot:"falha" }); } return { tipo:"partes", partes }; }
+  if((x = t("myo-reps"))) return { tipo:"partes", partes:[{ rot:x.ativacao }, ...Array.from({ length:x.mini_series ?? 3 }, () => [{ pausa:x.pausa_s ?? 15 }, { rot:x.mini_reps }]).flat()] };
   if((x = t("micro-pausas") || t("isometria-no-meio"))) return { tipo:"partes", partes: x.blocos.flatMap(b => b.pausa_s ? [{ rot:b.reps }, b.pausa_rot ? { pausa:b.pausa_s, rot:b.pausa_rot } : { pausa:b.pausa_s }] : [{ rot:b.reps }]) };
   if((x = t("isometria"))) return segurar(x.segundos, !!x.por_lado, nome, p);
   // só na última série (v1.57, fase 3): o mesmo cronômetro de partes, marcado com so:"ultima"

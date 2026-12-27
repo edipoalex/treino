@@ -16,7 +16,7 @@ import { abrirCompartilhar, dataCurta, urlApp } from "../compartilhar.js";
 import { dispensarSugestao, recordeSerie, recordeTxt, sugestaoHtml, usarSugestao } from "../dicas.js";
 import { icone } from "../icones.js";
 import { motivar } from "../balao.js";
-import { metodoDe, separarNotas } from "../recursos.js";
+import { metodoDe, separarNotas, parDe, posicaoPar } from "../recursos.js";
 import { acaoTempo, alternarLivre, limparCronometros, marcarAproximacao, minimizarExec, partesHtml, previaFases, avancarParte, iniciarExec, livreDe, livreHtml, pararExec, playLivre, zerarLivre } from "../execucao.js";
 
 /* ---------- Sessão: peças comuns aos modos lista e foco ---------- */
@@ -107,9 +107,9 @@ export function barraAcao(a,t){
   const T=S.timer;
   if(T && S.pref.descanso==="botao" && T.fim>Date.now())
     return `<div class="sb-acao"><div class="ab ab-col">${T.prox?`<p class="ab-prox">A seguir: <b>${esc(T.prox.replace(/^Próximo:\s*/,"").split(" · ").filter(x=>!/^[—\s/]+$/.test(x)).join(" · "))}</b></p>`:""}
-      <div class="ab-rest t-btn" role="group" aria-label="Descanso"><span class="t-fill" id="tFill"></span>
+      <div class="ab-rest t-btn" role="group" aria-label="${T.troca?"Troca de exercício":"Descanso"}"><span class="t-fill" id="tFill"></span>
         <button class="ab-z" data-menos15 aria-label="Menos 15 segundos de descanso"><b>−15</b><small>seg</small></button>
-        <button class="ab-z ab-meio-z" data-pular aria-label="Pular descanso"><b class="ab-t" id="tTxt">${fmtSeg((T.fim-Date.now())/1000)}</b><small>toque para pular</small></button>
+        <button class="ab-z ab-meio-z" data-pular aria-label="Pular descanso"><b class="ab-t" id="tTxt">${fmtSeg((T.fim-Date.now())/1000)}</b><small>${T.troca?"troca · toque para começar":"toque para pular"}</small></button>
         <button class="ab-z" data-mais15 aria-label="Mais 15 segundos de descanso"><b>+15</b><small>seg</small></button></div></div></div>`;
   if(S.pref.modo!=="foco") return "";
   const i=a.ativo, it=t.itens[i], done=a.feitos.includes(i), prox=t.itens[i+1];
@@ -138,8 +138,9 @@ export function sessaoLista(a,t){
     a.modo==="express" && notaExpress(t) ? `<div class="sx-ban">${icone("zap")}<p>${esc(notaExpress(t))}</p></div>` : ""].join("");
   const cards=t.itens.map((it,i)=>{
     const done=a.feitos.includes(i), ab=a.ativo===i;
-    return `<li class="sx-cd ${ab?"aberto":""} ${done?"feito":""} ${done&&recem(i)?"recem":""}" data-item="${i}">
-      <button class="sx-cd-h" data-item="${i}" aria-expanded="${ab}">${anel(it,i,a)}<span class="t"><b>${esc(it.nome)}</b><span>${!ab&&i===vez&&!done?`<em>A seguir</em> · `:""}${esc(resumoItem(it,i,a))}</span></span>${icone(ab?"chevron-down":"chevron-right","sx-chev")}</button>
+    const p=parDe(t.itens,i)<0 ? 0 : posicaoPar(it);
+    return `${p===1?`<li class="sx-elo">${icone("arrow-left-right")}Bi-set: alterne os dois</li>`:""}<li class="sx-cd ${p?`par${p}`:""} ${ab?"aberto":""} ${done?"feito":""} ${done&&recem(i)?"recem":""}" data-item="${i}">
+      <button class="sx-cd-h" data-item="${i}" aria-expanded="${ab}">${anel(it,i,a)}<span class="t"><b>${esc(it.nome)}</b><span>${!ab&&i===vez&&!done&&parDe(t.itens,i)!==a.ativo?`<em>A seguir</em> · `:""}${esc(resumoItem(it,i,a))}</span></span>${icone(ab?"chevron-down":"chevron-right","sx-chev")}</button>
       ${ab?`<div class="sx-cd-c">${cabExercicio(it,i,a,t,{ titulo:false })}${conteudo(it,i,a,done)}${done?"":`<div class="sx-acao">${botaoAcao(it,i,a,true,{ chips:false })}</div>`}</div>`:""}
     </li>`;
   }).join("");
@@ -149,10 +150,16 @@ export function sessaoLista(a,t){
     <p class="meta">${f===n?"Todos os itens concluídos.":`${n-f} ${n-f>1?"itens pendentes":"item pendente"}.`}</p>
   </section>`;
 }
+/* Bi-set alternado: trilho com os dois exercícios e as séries feitas; tocar leva a um deles */
+export const nomeCurto = n => n.replace(/ com (halteres|halter)\b/, "").replace(/ no banco\b.*$/, "");
+function trilhoPar(a,t,i){
+  const j=parDe(t.itens,i); if(j<0) return "";
+  return `<div class="sx-par" role="group" aria-label="Bi-set: alterne os dois exercícios">${[Math.min(i,j),Math.max(i,j)].map(k=>`<button data-par="${k}" aria-pressed="${k===i}"><b>${esc(nomeCurto(t.itens[k].nome))}</b><small>${(a.series||{})[k]||0} de ${t.itens[k].series} séries</small></button>`).join(icone("arrow-left-right"))}</div>`;
+}
 export function sessaoFoco(a,t){
   const i=a.ativo, it=t.itens[i], done=a.feitos.includes(i);
   const links = done ? [] : (botaoAcao(it,i,a,true,{ chips:false }).match(/<button class="link-btn"[^>]*>[^<]*<\/button>/g) || []);
-  return `<div class="sx-foco">${cabExercicio(it,i,a,t)}${conteudo(it,i,a,done)}${links.length?`<div class="sx-sec">${links.join("")}</div>`:""}</div>`;
+  return `<div class="sx-foco">${trilhoPar(a,t,i)}${cabExercicio(it,i,a,t)}${conteudo(it,i,a,done)}${links.length?`<div class="sx-sec">${links.join("")}</div>`:""}</div>`;
 }
 export function viewSessao(){
   const a=E.atual, t=treinoAtual(a);
@@ -206,6 +213,7 @@ export function cliqueSessao(e){
   if(el.id==="sMenu") return menuSessao();
   if(el.id==="sModo"){ S.pref.modo = S.pref.modo==="foco" ? "lista" : "foco"; save(); return rerender(true); }
   if(d.ori!=null){ const i=+d.ori; oriAberta.has(i) ? oriAberta.delete(i) : oriAberta.add(i); return rerender(); }
+  if(d.par!=null){ const i=+d.par; if(a.ativo!==i){ a.ativo=i; save(); rerender(); } return; }
   if(d.nota!=null){ const nt=notas(t); return folha(`<h3>${esc(nt.rotulo)}</h3><p>${esc(nt.comum)}.</p><p class="meta">Vale para todos os exercícios deste treino.</p><button class="btn" data-fechar>Fechar</button>`); }
   if(d.notaOk!=null){ a.notaOk=true; save(); return rerender(); }
   if(el.id==="sLista") return listaGeral();
@@ -221,17 +229,23 @@ export function registrarSerie(i){
   delete a.selC; marcar("fimDescanso",{k:null});
   const rec = temCarga(it) ? recordeSerie(it,i,f) : null;   // antes de registrar: a série passa o melhor já feito?
   const tl=Math.round(livreDe(i)); if(tl>0){ ((a.tm ??= {})[i] ??= [])[f]=tl; S.livre.acum=0; if(S.livre.ini) S.livre.ini=Date.now(); }
+  const par=parDe(t.itens, i), volta=par>=0 && (a.series[par]||0)<t.itens[par].series;   // bi-set: o outro ainda tem série?
   a.series[i]=f+1; a.ativo=i; navigator.vibrate?.(15); marcar("serie",{i, j:f, fim:f+1===it.series});
   const fimEx = a.series[i]===it.series;
   if(fimEx && !a.feitos.includes(i)){ a.feitos.push(i); (a.marcas ??= {})[i]=Date.now(); if(S.pref.modo!=="foco") abrirProximo(a, t, i); }
+  if(volta) a.ativo=par;   // bi-set alternado: a vez passa para o outro exercício
   save();
   desfazer(`Série ${f+1} de ${it.series} registrada`, ()=>{
-    a.series[i]=f; if(a.cs?.[i]) a.cs[i].length=Math.min(a.cs[i].length,f); const k=a.feitos.indexOf(i); if(k>=0){ a.feitos.splice(k,1); delete a.marcas[i]; }
+    a.series[i]=f; a.ativo=i; if(a.cs?.[i]) a.cs[i].length=Math.min(a.cs[i].length,f); const k=a.feitos.indexOf(i); if(k>=0){ a.feitos.splice(k,1); delete a.marcas[i]; }
     pararDescanso(false); save(); rerender();
   });
   const seguinte=t.itens[i+1];
   const prox = !fimEx ? `Série ${f+2} · ${rotSerie(ser[f+1])}${temCarga(it)?` · ${cargaPorSerie(it) ? cargaDaSerie(it,i,f+1,a) : cargaResumo(it, grupoDaSerie(it,f+1))}`:""}` : (seguinte ? `Próximo: ${seguinte.nome}` : "");
-  if(!fimEx || seguinte) iniciarDescanso(i, it.descanso, prox); else rerender();
+  if(volta){
+    const o=t.itens[par], n=a.series[par]||0, nome=nomeCurto(o.nome);
+    iniciarDescanso(par, it.descanso, `${nome} · série ${n+1} · ${rotSerie(seriesDe(o)[n])}${cargaPorSerie(o)?` · ${cargaDaSerie(o,par,n,a)}`:""}`, { par:nome, troca:posicaoPar(it)===1 });
+  }
+  else if(!fimEx || seguinte) iniciarDescanso(i, par>=0 ? Math.max(it.descanso, t.itens[par].descanso) : it.descanso, prox); else rerender();
   if(rec) motivar("recorde", { ex:it.nome, carga:`${fmtNum(rec.v)} ${rec.u==="kg"?"kg":"placas"}` });
   else if(fimEx) motivar("exercicioFeito", { ex:it.nome });
   else if(f+2===it.series) motivar("ultimaSerie", { ex:it.nome });

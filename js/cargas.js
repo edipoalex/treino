@@ -21,6 +21,8 @@ export const temCarga = it => temCargaFicha(it);   // regra única em js/recurso
    Nos demais exercícios há um grupo só (""), salvo pelo nome. */
 const GRUPOS = ["pesado","leve"];
 export function gruposDe(it){
+  // ficha normalizada: o componente decide. Assim "só as pesadas" do express usa a mesma carga pesada do completo
+  if(normalizado(it)) return it.componentes.includes("cargas-pesado-leve") ? GRUPOS : [""];
   const tags = new Set(seriesDe(it).map(s=>s.tag));
   return GRUPOS.every(g=>tags.has(g)) ? GRUPOS : [""];
 }

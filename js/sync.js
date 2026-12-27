@@ -59,8 +59,14 @@ export function aplicarRemoto(rem){
   const erroFicha = rem.ficha ? validarFicha(rem.ficha) : "";
   if(erroFicha) console.warn("Ficha da planilha ignorada:", erroFicha);
   const rf = rem.ficha && !erroFicha ? rem.ficha : null;
+  const fonteAntes = S.fichaFonte;
   S.fichaFonte = fonteDaFicha(cfg, S.fichaFonte);
   // perfil "planilha": vale a ficha da planilha, qualquer que seja a etapa; perfil "app": a mais nova entre ela e a do app
+  // etapa nova na planilha de outro perfil: a ficha que sai fica guardada para consulta (as 3 mais recentes)
+  if(fonteAntes==="planilha" && S.fichaFonte==="planilha" && rf && S.fichaRemota && S.fichaRemota.etapa<rf.etapa){
+    const g = { ...S.fichasGuardadas, [S.fichaRemota.etapa]: S.fichaRemota };
+    S.fichasGuardadas = Object.fromEntries(Object.entries(g).sort((a,b)=>b[0]-a[0]).slice(0,3));
+  }
   S.fichaRemota = rf && (S.fichaFonte==="planilha" || cmpFicha(rf, FICHA_EMBUTIDA)>=0) ? rf : null;
   const f = fichaEscolhida(), trocou = f.etapa!==FICHA.etapa;
   usarFicha(f); if(S.fichaRemota && trocou) toast(`Ficha da etapa ${f.etapa} carregada da planilha`);

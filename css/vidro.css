@@ -43,7 +43,7 @@ html[data-visual="vidro"] body{background:var(--bg)}
 html[data-visual="vidro"] #aurora{transition:none}
 
 /* contêineres de vidro (desfoque só aqui) */
-html[data-visual="vidro"] :is(.panel,.hoje-card,.revisao,.item,.stat,.table,.previa,.busca,.sx-cd,.sx-crd,.sx-ban,.sx-ori,.trocar button,.prog-lista button,.guia-ex details,.hist li,.sync-box,.aj-lista){
+html[data-visual="vidro"] :is(.sx-par,.fx-etapas button,.panel,.hoje-card,.revisao,.item,.stat,.table,.previa,.busca,.sx-cd,.sx-crd,.sx-ban,.sx-ori,.trocar button,.prog-lista button,.guia-ex details,.hist li,.sync-box,.aj-lista){
   background:var(--surface);border:1px solid var(--vd-borda);box-shadow:var(--vd-sombra),inset 0 1px 0 var(--vd-brilho);
   -webkit-backdrop-filter:blur(22px) saturate(130%);backdrop-filter:blur(22px) saturate(130%)}
 html[data-visual="vidro"] .sx-cd.aberto{border-color:transparent}
@@ -128,13 +128,13 @@ html[data-visual="vidro"][data-esquema="claro"] .ct-anilha.sem-foto .plate{filte
 html[data-visual="vidro"][data-esquema="escuro"]{--aro1:rgba(255,255,255,.62);--aro2:rgba(255,255,255,.10);--aro3:rgba(255,255,255,.03);--aro4:rgba(255,255,255,.30)}
 html[data-visual="vidro"][data-esquema="claro"]{--aro1:#fff;--aro2:rgba(255,255,255,.55);--aro3:rgba(20,30,50,.04);--aro4:rgba(20,30,50,.14)}
 html[data-visual="vidro"] :is(.hoje-card,.revisao,.item,.stat,.table,.previa,.busca,.sx-cd,.sx-crd,.sx-ban,.sx-ori,.trocar button,.prog-lista button,.guia-ex details,.hist li,.sync-box){position:relative}
-html[data-visual="vidro"] :is(.panel,.hoje-card,.revisao,.item,.stat,.table,.previa,.busca,.sx-cd,.sx-crd,.sx-ban,.sx-ori,.trocar button,.prog-lista button,.guia-ex details,.hist li,.sync-box,.ct,.tabs)::after,
+html[data-visual="vidro"] :is(.sx-par,.fx-etapas button,.panel,.hoje-card,.revisao,.item,.stat,.table,.previa,.busca,.sx-cd,.sx-crd,.sx-ban,.sx-ori,.trocar button,.prog-lista button,.guia-ex details,.hist li,.sync-box,.ct,.tabs)::after,
 html[data-visual="vidro"] .tabs .ind::after{
   content:"";display:block;position:absolute;inset:-1px;z-index:3;border-radius:inherit;padding:1.2px;pointer-events:none;
   background:linear-gradient(150deg,var(--aro1),var(--aro2) 26%,var(--aro3) 55%,var(--aro4));opacity:1;mix-blend-mode:normal;
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 html[data-visual="vidro"] .tabs .ind::after{inset:0;background:linear-gradient(150deg,rgba(255,255,255,.9),rgba(255,255,255,.15) 35%,rgba(255,255,255,0) 60%,rgba(255,255,255,.45))}
-html[data-visual="vidro"] :is(.panel,.hoje-card,.revisao,.item,.stat,.table,.previa,.busca,.sx-cd,.sx-crd,.sx-ban,.sx-ori,.trocar button,.prog-lista button,.guia-ex details,.hist li,.sync-box,.ct,.tabs){border-color:transparent}
+html[data-visual="vidro"] :is(.sx-par,.fx-etapas button,.panel,.hoje-card,.revisao,.item,.stat,.table,.previa,.busca,.sx-cd,.sx-crd,.sx-ban,.sx-ori,.trocar button,.prog-lista button,.guia-ex details,.hist li,.sync-box,.ct,.tabs){border-color:transparent}
 
 /* ---------- botões da sessão no vidro (v1.54) ----------
    Mesmo acabamento da pílula das abas: cor do treino com brilho de vidro (degradê de luz por cima, reflexo no topo,
@@ -189,3 +189,7 @@ html[data-visual="vidro"][data-esquema="claro"] .fases:not(.t-prep){
 html[data-visual="vidro"] .fases.t-prep{background:color-mix(in srgb,var(--bg) 50%,transparent)}
 html[data-visual="vidro"] .fases{-webkit-backdrop-filter:blur(40px) saturate(160%);backdrop-filter:blur(40px) saturate(160%)}
 html[data-visual="vidro"] .fases .f-acoes .btn{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+
+/* v1.60: etapa escolhida na aba Ficha e exercício da vez no bi-set */
+html[data-visual="vidro"] .fx-etapas button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
+html[data-visual="vidro"] .sx-par button[aria-pressed="true"]{background:var(--vd-gloss),var(--c);box-shadow:var(--vd-gloss-sombra)}

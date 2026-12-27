@@ -218,6 +218,20 @@ Regras em `js/inteligente.js` (testadas em `tests/inteligente.test.js`); na sess
 - Balão: um por vez, topo (abaixo do "Desfazer" quando ele aparece), por cima da tela cheia do descanso e do cardio,
   letra de 19 px e personagem de 66 px (v1.43), some em 6–10 s, fecha no X ou ao tocar, anunciado sem roubar o foco, sem movimento com animações reduzidas.
 
+## Bi-set alternado, técnicas da etapa 20 e etapas anteriores (v1.60)
+- **Bi-set alternado** (`par-alternado`, posicao 1 e 2): bi-set escrito na ficha como dois exercícios seguidos. Ao marcar a
+  série do 1º, a vez passa para o 2º com o tempo de troca (`descanso` do 1º); ao marcar a do 2º, vem o descanso e a vez
+  volta ao 1º. Cada um mantém carga, séries e progresso. Foco: trilho com os dois; lista: "Bi-set: alterne os dois". Vale no
+  descanso no botão, em tela cheia e no mini-player. Regra em `parDe` (`js/recursos.js`), usada por `registrarSerie`.
+- **Top + back-off** (`top-backoff`): séries "pesado" e "leve" com cargas separadas; a redução aparece na orientação.
+  Carga separada decidida pelo componente `cargas-pesado-leve`: um express só com as pesadas usa a mesma carga pesada.
+- **Myo-reps** (`myo-reps`): ativação + mini-séries no cronômetro de partes, 15 s por pausa ("5 respirações").
+  Escada 3/7 = `micro-pausas` com os degraus.
+- **Etapas anteriores na aba Ficha:** seletor "Etapa N · Atual / Anterior", só para consulta. Perfil do app:
+  `js/fichas-anteriores.js`, regerado por `aplicar-ficha` a partir de `fichas/`. Perfil da planilha: as 3 últimas fichas
+  recebidas ficam em `S.fichasGuardadas`; as fichas do app nunca aparecem nele.
+- Ficha pública sem dados pessoais (idade, FC máxima, períodos sem treinar). Testes: `tests/etapa-20.test.js`.
+
 ## Treino minimizado (v1.59)
 - Na sessão, o botão ⌄ (canto superior esquerdo) encolhe o treino até um mini-player acima da barra de abas; o treino
   continua (séries, descanso, cronômetros, alertas) enquanto o usuário usa Ficha, Progresso, Histórico, Guia e Ajustes.

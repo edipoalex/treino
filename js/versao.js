@@ -1,3 +1,3 @@
 /* Versão do app. scripts/aplicar-ficha.mjs atualiza; o CI exige aumento a cada mudança. */
-export const APP_VERSAO = "1.59";
-export const APP_DATA = "2026-11-13";
+export const APP_VERSAO = "1.60";
+export const APP_DATA = "2026-12-27";
